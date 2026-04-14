@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Бронювання</h2>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="user_name" class="form-control" placeholder="Пошук за користувачем" value="{{ user_name }}">
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">Усі статуси</option>
+            <option value="pending" {% if status == 'pending' %}selected{% endif %}>pending</option>
+            <option value="confirmed" {% if status == 'confirmed' %}selected{% endif %}>confirmed</option>
+            <option value="completed" {% if status == 'completed' %}selected{% endif %}>completed</option>
+            <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>cancelled</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary">Фільтрувати</button>
+    </div>
+</form>
+
+{% if session.get('role') in ['admin', 'operator'] %}
+    <a href="{{ url_for('new_reservation') }}" class="btn btn-success mb-3">Додати бронювання</a>
+{% endif %}
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Користувач</th>
+            <th>Лабораторія</th>
+            <th>Комп'ютер</th>
+            <th>Початок</th>
+            <th>Кінець</th>
+            <th>Мета</th>
+            <th>Статус</th>
+            {% if session.get('role') in ['admin', 'operator'] %}
+                <th>Дії</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in reservations %}
+        <tr>
+            <td>{{ row.reservation_id }}</td>
+            <td>{{ row.user_name }}</td>
+            <td>{{ row.lab_name }}</td>
+            <td>{{ row.hostname or '-' }}</td>
+            <td>{{ row.start_dt }}</td>
+            <td>{{ row.end_dt }}</td>
+            <td>{{ row.purpose }}</td>
+            <td>{{ row.status }}</td>
+            {% if session.get('role') in ['admin', 'operator'] %}
+                <td>
+                    <a href="{{ url_for('edit_reservation', reservation_id=row.reservation_id) }}" class="btn btn-sm btn-warning">Редагувати</a>
+                </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="mt-3">
+    {% if page > 1 %}
+        <a href="{{ url_for('reservations', page=page-1, status=status, user_name=user_name) }}" class="btn btn-outline-secondary btn-sm">Попередня</a>
+    {% endif %}
+    <a href="{{ url_for('reservations', page=page+1, status=status, user_name=user_name) }}" class="btn btn-outline-secondary btn-sm">Наступна</a>
+</div>
+{% endblock %}

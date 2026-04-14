@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>{% if reservation %}Редагування бронювання{% else %}Нове бронювання{% endif %}</h2>
+
+<form method="post">
+    <div class="mb-3">
+        <label class="form-label">Користувач</label>
+        <select name="user_id" class="form-select" required>
+            {% for user in users %}
+                <option value="{{ user.user_id }}"
+                    {% if reservation and reservation.user_id == user.user_id %}selected{% endif %}>
+                    {{ user.first_name }} {{ user.last_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Лабораторія</label>
+        <select name="lab_id" class="form-select" required>
+            {% for lab in labs %}
+                <option value="{{ lab.lab_id }}"
+                    {% if reservation and reservation.lab_id == lab.lab_id %}selected{% endif %}>
+                    {{ lab.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Комп'ютер</label>
+        <select name="computer_id" class="form-select">
+            <option value="">Без прив’язки</option>
+            {% for computer in computers %}
+                <option value="{{ computer.computer_id }}"
+                    {% if reservation and reservation.computer_id == computer.computer_id %}selected{% endif %}>
+                    {{ computer.hostname }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Початок</label>
+        <input type="datetime-local" name="start_dt" class="form-control"
+               value="{{ reservation.start_dt.strftime('%Y-%m-%dT%H:%M') if reservation else '' }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Кінець</label>
+        <input type="datetime-local" name="end_dt" class="form-control"
+               value="{{ reservation.end_dt.strftime('%Y-%m-%dT%H:%M') if reservation else '' }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Мета</label>
+        <input type="text" name="purpose" class="form-control"
+               value="{{ reservation.purpose if reservation else '' }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Статус</label>
+        <select name="status" class="form-select" required>
+            {% for item in ['pending', 'confirmed', 'completed', 'cancelled'] %}
+                <option value="{{ item }}"
+                    {% if reservation and reservation.status == item %}selected{% endif %}>
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button class="btn btn-primary">Зберегти</button>
+</form>
+{% endblock %}

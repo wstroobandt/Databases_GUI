@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Аналітичні звіти</h2>
+
+<h4 class="mt-4">Кількість бронювань по лабораторіях</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Лабораторія</th>
+            <th>Кількість бронювань</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in report_labs %}
+        <tr>
+            <td>{{ row.lab_name }}</td>
+            <td>{{ row.total_reservations }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-4">Кількість бронювань по користувачах</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Користувач</th>
+            <th>Роль</th>
+            <th>Кількість бронювань</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in report_users %}
+        <tr>
+            <td>{{ row.user_name }}</td>
+            <td>{{ row.role }}</td>
+            <td>{{ row.total_reservations }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
